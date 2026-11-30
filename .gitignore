@@ -1,7 +1,5 @@
-resources/paper_pdf/*
+resources/*
 
 .DS_Store
 *.pyc
 .env
-resources/analyzed_papers/*
-resources/questions/split/*
