@@ -80,12 +80,18 @@ def add_evidence_span(evidence, paper):
     return True
 
 
+def question_type_folder(question):
+    question_type = str(question.get("question_type") or "unknown").lower()
+    folder = re.sub(r"[^a-z0-9_-]+", "_", question_type).strip("_")
+    return folder or "unknown"
+
+
 def process_split(split):
     question_dir = QUESTIONS_DIR / split
     paper_dir = PAPERS_DIR / split
     paper_paths = list(paper_dir.glob("*.json"))
 
-    for question_path in sorted(question_dir.glob("*.json")):
+    for question_path in sorted(question_dir.rglob("*.json")):
         try:
             question = json.loads(question_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:
@@ -114,6 +120,15 @@ def process_split(split):
             json.dumps(question, ensure_ascii=False, indent=4) + "\n",
             encoding="utf-8",
         )
+
+        destination_dir = question_dir / question_type_folder(question)
+        destination_dir.mkdir(parents=True, exist_ok=True)
+        destination = destination_dir / question_path.name
+        if destination != question_path:
+            if destination.exists():
+                print(f"Cannot move {question_path.name}: destination already exists")
+            else:
+                question_path.rename(destination)
 
 
 if __name__ == "__main__":
