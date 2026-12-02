@@ -73,9 +73,9 @@ def add_evidence_span(evidence, paper):
         evidence.pop("span", None)
         return False
 
-    section_name, section_text, start, end = match
+    section_name, _, start, end = match
     evidence["section"] = section_name
-    evidence["section_text"] = section_text
+    evidence.pop("section_text", None)
     evidence["span"] = {"start": start, "end": end}
     return True
 
